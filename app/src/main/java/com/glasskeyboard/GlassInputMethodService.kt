@@ -18,9 +18,14 @@ class GlassInputMethodService : InputMethodService() {
     private var capsLocked = false
     private var symbols = false
     private var emojiPage = false
+    private var themeIndex = 0
     private lateinit var root: LinearLayout
-    private val fg = Color.rgb(246, 249, 255)
-    private val accent = Color.rgb(158, 202, 255)
+    private fun fg() = if (themeIndex == 1) Color.rgb(20, 35, 55) else Color.rgb(246, 249, 255)
+    private fun accent() = when (themeIndex) {
+        1 -> Color.rgb(28, 125, 190)
+        2 -> Color.rgb(220, 230, 245)
+        else -> Color.rgb(158, 202, 255)
+    }
 
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
@@ -28,10 +33,10 @@ class GlassInputMethodService : InputMethodService() {
             setPadding(dp(8), dp(8), dp(8), dp(10))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(250, 9, 15, 28), Color.argb(253, 25, 38, 63))
+                intArrayOf(panelTop(), panelBottom())
             ).apply {
                 cornerRadius = dp(25).toFloat()
-                setStroke(dp(1), Color.argb(100, 174, 210, 255))
+                setStroke(dp(1), Color.argb(125, accent()))
             }
         }
         render()
@@ -50,7 +55,7 @@ class GlassInputMethodService : InputMethodService() {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
         }
-        toolbar.addView(tool(if (emojiPage) "ABC" else "☺", "Emoji panel") { emojiPage = !emojiPage; symbols = false; render() }, weight(1f))
+        toolbar.addView(tool("G", "Change keyboard theme") { themeIndex = (themeIndex + 1) % 3; render() }, weight(1f))
         toolbar.addView(tool(if (hindi) "हिंदी" else "ENGLISH", "Switch language") {
             hindi = !hindi
             symbols = false
@@ -61,7 +66,7 @@ class GlassInputMethodService : InputMethodService() {
         val glow = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.argb(185, 120, 184, 255), Color.TRANSPARENT)
+                intArrayOf(Color.TRANSPARENT, Color.argb(210, accent()), Color.TRANSPARENT)
             )
         }
         root.addView(glow, LinearLayout.LayoutParams(-1, dp(1)).apply {
@@ -154,7 +159,7 @@ class GlassInputMethodService : InputMethodService() {
             text = label
             gravity = Gravity.CENTER
             textSize = when { label.length > 5 -> 12f; label.length > 1 -> 14f; else -> 19f }
-            setTextColor(if (label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")) accent else fg)
+            setTextColor(if (label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")) accent() else fg())
             background = glassDrawable(label)
             elevation = dp(4).toFloat()
             includeFontPadding = false
@@ -191,14 +196,14 @@ class GlassInputMethodService : InputMethodService() {
             contentDescription = description
             gravity = Gravity.CENTER
             textSize = 15f
-            setTextColor(fg)
+            setTextColor(fg())
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(85, 190, 220, 255), Color.argb(28, 100, 143, 215))
+                intArrayOf(Color.argb(90, accent()), Color.argb(30, accent()))
             ).apply {
                 cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), Color.argb(90, 220, 236, 255))
+                setStroke(dp(1), Color.argb(110, accent()))
             }
             setOnClickListener { click() }
         }
@@ -212,17 +217,29 @@ class GlassInputMethodService : InputMethodService() {
         }
         val special = label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")
         val normal = if (special) {
-            surface(Color.argb(205, 112, 157, 225), Color.argb(145, 35, 56, 99), Color.argb(190, 211, 231, 255))
+            surface(Color.argb(205, accent()), Color.argb(145, panelBottom()), Color.argb(190, accent()))
         } else {
-            surface(Color.argb(150, 194, 218, 250), Color.argb(78, 76, 103, 151), Color.argb(135, 235, 245, 255))
+            surface(keyTop(), keyBottom(), Color.argb(135, accent()))
         }
-        val pressed = surface(Color.argb(230, 132, 190, 255), Color.argb(175, 63, 117, 199), Color.argb(235, 242, 249, 255))
+        val pressed = surface(Color.argb(230, accent()), Color.argb(175, panelBottom()), Color.argb(235, fg()))
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
         }
     }
 
+    private fun panelTop() = when (themeIndex) {
+        1 -> Color.argb(245, 224, 239, 252)
+        2 -> Color.argb(250, 12, 14, 20)
+        else -> Color.argb(250, 10, 20, 39)
+    }
+    private fun panelBottom() = when (themeIndex) {
+        1 -> Color.argb(250, 198, 220, 241)
+        2 -> Color.argb(253, 3, 5, 9)
+        else -> Color.argb(253, 38, 19, 59)
+    }
+    private fun keyTop() = if (themeIndex == 1) Color.argb(220, 255, 255, 255) else if (themeIndex == 2) Color.argb(145, 255, 255, 255) else Color.argb(150, 194, 218, 250)
+    private fun keyBottom() = if (themeIndex == 1) Color.argb(125, 220, 237, 252) else if (themeIndex == 2) Color.argb(55, 255, 255, 255) else Color.argb(78, 76, 103, 151)
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
     private fun weight(w: Float = 1f) = LinearLayout.LayoutParams(0, -1, w)
     private fun rowParams(h: Int) = LinearLayout.LayoutParams(-1, dp(h))
