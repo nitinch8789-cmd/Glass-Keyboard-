@@ -24,3 +24,5 @@ jobs:
         with:
           name: Glass-Keyboard-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+# Rebuild with the refreshed glass keyboard layout.
