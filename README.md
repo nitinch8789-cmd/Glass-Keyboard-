@@ -42,3 +42,6 @@ Apache License 2.0. If code or language assets from another keyboard project are
 
 ## Build status
 The repository workflow builds a debug APK on each push to `main`. Open the Actions tab to inspect the latest run and download the artifact after it succeeds.
+
+
+Latest UI refresh: translucent dark glass keys, three-row QWERTY layout, Hindi toggle, shift, backspace, globe and space row. The updated APK is produced by the Android APK workflow.
