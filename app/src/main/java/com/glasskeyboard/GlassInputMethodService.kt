@@ -223,7 +223,7 @@ class GlassInputMethodService : InputMethodService() {
         } else {
             surface(keyTop(), keyBottom(), withAlpha(135, accent()))
         }
-        val pressed = surface(withAlpha(230, accent()), withAlpha(175, panelBottom()), Color.argb(235, fg()))
+        val pressed = surface(withAlpha(230, accent()), withAlpha(175, panelBottom()), withAlpha(235, fg()))
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
