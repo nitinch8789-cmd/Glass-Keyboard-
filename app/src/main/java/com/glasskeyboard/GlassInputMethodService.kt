@@ -27,6 +27,8 @@ class GlassInputMethodService : InputMethodService() {
         else -> Color.rgb(158, 202, 255)
     }
 
+    private fun withAlpha(alpha: Int, color: Int): Int = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -36,7 +38,7 @@ class GlassInputMethodService : InputMethodService() {
                 intArrayOf(panelTop(), panelBottom())
             ).apply {
                 cornerRadius = dp(25).toFloat()
-                setStroke(dp(1), Color.argb(125, accent()))
+                setStroke(dp(1), withAlpha(125, accent()))
             }
         }
         render()
@@ -66,7 +68,7 @@ class GlassInputMethodService : InputMethodService() {
         val glow = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.argb(210, accent()), Color.TRANSPARENT)
+                intArrayOf(Color.TRANSPARENT, withAlpha(210, accent()), Color.TRANSPARENT)
             )
         }
         root.addView(glow, LinearLayout.LayoutParams(-1, dp(1)).apply {
@@ -200,10 +202,10 @@ class GlassInputMethodService : InputMethodService() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(90, accent()), Color.argb(30, accent()))
+                intArrayOf(withAlpha(90, accent()), withAlpha(30, accent()))
             ).apply {
                 cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), Color.argb(110, accent()))
+                setStroke(dp(1), withAlpha(110, accent()))
             }
             setOnClickListener { click() }
         }
@@ -217,11 +219,11 @@ class GlassInputMethodService : InputMethodService() {
         }
         val special = label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")
         val normal = if (special) {
-            surface(Color.argb(205, accent()), Color.argb(145, panelBottom()), Color.argb(190, accent()))
+            surface(withAlpha(205, accent()), withAlpha(145, panelBottom()), withAlpha(190, accent()))
         } else {
-            surface(keyTop(), keyBottom(), Color.argb(135, accent()))
+            surface(keyTop(), keyBottom(), withAlpha(135, accent()))
         }
-        val pressed = surface(Color.argb(230, accent()), Color.argb(175, panelBottom()), Color.argb(235, fg()))
+        val pressed = surface(withAlpha(230, accent()), withAlpha(175, panelBottom()), Color.argb(235, fg()))
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
