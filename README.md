@@ -53,3 +53,5 @@ UI refinement: compact 44dp key rows, 48dp bottom row, 34dp toolbar, softer dark
 Visual polish: frosted translucent keys, brighter pressed-state feedback, special-key contrast and refined toolbar chips.
 
 Latest visual pass: premium key typography, more defined frosted glass gradients, rounded toolbar chips and improved key corner radii.
+
+Premium visual pass: refined midnight glass palette, subtle blue accent divider, clearer special-key tint, rounded surfaces and improved typography.
