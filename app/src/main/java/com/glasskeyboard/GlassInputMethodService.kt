@@ -4,7 +4,6 @@ import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
@@ -212,34 +211,44 @@ class GlassInputMethodService : InputMethodService() {
         }
 
     private fun glassDrawable(label: String): StateListDrawable {
-        fun glassSurface(top: Int, bottom: Int, stroke: Int): LayerDrawable {
-            val radius = dp(if (label == "English" || label == "हिंदी") 18 else 15).toFloat()
-            val base = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
-            ).apply {
-                cornerRadius = radius
-                setStroke(dp(1), stroke)
-            }
-            val shine = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(82, 255, 255, 255), Color.argb(8, 255, 255, 255))
-            ).apply { cornerRadius = radius }
-            val lowerEdge = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(42, 255, 255, 255))
-            ).apply { cornerRadius = radius }
-            return LayerDrawable(arrayOf(base, shine, lowerEdge)).apply {
-                setLayerInset(1, dp(3), dp(2), dp(3), dp(25))
-                setLayerInset(2, dp(3), dp(25), dp(3), dp(2))
-            }
-        }
+        val radius = dp(if (label == "English" || label == "हिंदी") 17 else 14).toFloat()
         val special = label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")
-        val normal = if (special) {
-            glassSurface(withAlpha(175, accent()), withAlpha(95, panelBottom()), withAlpha(205, accent()))
-        } else {
-            glassSurface(withAlpha(205, keyTop()), withAlpha(155, keyBottom()), withAlpha(165, accent()))
+        val isAction = label in listOf("↵", "✓", "➤", "⌕", "Go", "→")
+        fun matte(top: Int, bottom: Int, outline: Int) = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
+        ).apply {
+            cornerRadius = radius
+            setStroke(dp(1), outline)
         }
-        val pressed = glassSurface(withAlpha(235, accent()), withAlpha(185, panelBottom()), withAlpha(245, fg()))
+        val neutralTop = when (themeIndex) {
+            1 -> Color.rgb(247, 250, 253)
+            2 -> Color.rgb(66, 75, 86)
+            else -> Color.rgb(63, 78, 99)
+        }
+        val neutralBottom = when (themeIndex) {
+            1 -> Color.rgb(218, 227, 237)
+            2 -> Color.rgb(43, 51, 61)
+            else -> Color.rgb(39, 53, 73)
+        }
+        val outline = if (themeIndex == 1) Color.rgb(185, 199, 214) else Color.rgb(91, 108, 128)
+        val normal = when {
+            isAction -> matte(
+                if (themeIndex == 1) Color.rgb(39, 133, 211) else Color.rgb(27, 105, 177),
+                if (themeIndex == 1) Color.rgb(25, 103, 179) else Color.rgb(17, 75, 133),
+                if (themeIndex == 1) Color.rgb(89, 177, 242) else Color.rgb(52, 150, 225)
+            )
+            special -> matte(
+                if (themeIndex == 1) Color.rgb(224, 234, 244) else Color.rgb(54, 72, 92),
+                if (themeIndex == 1) Color.rgb(204, 218, 233) else Color.rgb(37, 52, 70),
+                outline
+            )
+            else -> matte(neutralTop, neutralBottom, outline)
+        }
+        val pressed = matte(
+            if (themeIndex == 1) Color.rgb(196, 218, 239) else Color.rgb(79, 105, 133),
+            if (themeIndex == 1) Color.rgb(176, 204, 231) else Color.rgb(54, 77, 104),
+            accent()
+        )
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
