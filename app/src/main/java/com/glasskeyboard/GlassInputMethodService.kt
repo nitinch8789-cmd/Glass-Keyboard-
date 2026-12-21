@@ -20,7 +20,7 @@ class GlassInputMethodService : InputMethodService() {
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(4, 5, 4, 7)
+            setPadding(dp(5), dp(6), dp(5), dp(8))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(Color.argb(232, 16, 23, 39), Color.argb(246, 20, 28, 45))
@@ -42,7 +42,7 @@ class GlassInputMethodService : InputMethodService() {
             render()
         }, weight(3f))
         toolbar.addView(tool("⚙", "Keyboard settings") {}, weight())
-        root.addView(toolbar, rowParams(30))
+        root.addView(toolbar, rowParams(38))
 
         if (hindi) {
             addKeyRow(listOf("ौ","ै","ा","ी","ू","भ","ग","द","ह","ज"), 0f)
@@ -64,7 +64,7 @@ class GlassInputMethodService : InputMethodService() {
         bottom.addView(key("English", 3.1f) { currentInputConnection?.commitText(" ", 1) })
         bottom.addView(key(".", 0.55f) { currentInputConnection?.commitText(".", 1) })
         bottom.addView(key("↵", 0.85f) { currentInputConnection?.commitText("\n", 1) })
-        root.addView(bottom, rowParams(43))
+        root.addView(bottom, rowParams(52))
     }
 
     private fun addKeyRow(labels: List<String>, inset: Float) {
@@ -78,7 +78,7 @@ class GlassInputMethodService : InputMethodService() {
             row.addView(key(label, w) { press(label) })
         }
         if (inset > 0f) row.addView(View(this), LinearLayout.LayoutParams(0, 1, inset))
-        root.addView(row, rowParams(43))
+        root.addView(row, rowParams(52))
     }
 
     private fun press(value: String) {
@@ -103,7 +103,7 @@ class GlassInputMethodService : InputMethodService() {
             isFocusable = true
             setOnClickListener { click() }
             val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, width)
-            p.setMargins(2, 2, 2, 2)
+            p.setMargins(dp(2), dp(3), dp(2), dp(3))
             layoutParams = p
         }
 
@@ -121,8 +121,8 @@ class GlassInputMethodService : InputMethodService() {
         GradientDrawable.Orientation.TOP_BOTTOM,
         intArrayOf(Color.argb(105, 183, 201, 231), Color.argb(58, 87, 108, 145))
     ).apply {
-        cornerRadius = 10f
-        setStroke(1, Color.argb(105, 225, 237, 255))
+        cornerRadius = dp(10).toFloat()
+        setStroke(dp(1), Color.argb(105, 225, 237, 255))
     }
 
     private fun weight(w: Float = 1f) = LinearLayout.LayoutParams(0, -1, w)
