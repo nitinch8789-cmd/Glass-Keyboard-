@@ -23,8 +23,8 @@ class GlassInputMethodService : InputMethodService() {
             setPadding(dp(5), dp(6), dp(5), dp(8))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(232, 16, 23, 39), Color.argb(246, 20, 28, 45))
-            ).apply { cornerRadius = 18f }
+                intArrayOf(Color.argb(242, 13, 19, 32), Color.argb(250, 18, 26, 43))
+            ).apply { cornerRadius = dp(20).toFloat() }
         }
         render()
         return root
@@ -42,7 +42,7 @@ class GlassInputMethodService : InputMethodService() {
             render()
         }, weight(3f))
         toolbar.addView(tool("⚙", "Keyboard settings") {}, weight())
-        root.addView(toolbar, rowParams(38))
+        root.addView(toolbar, rowParams(34))
 
         if (hindi) {
             addKeyRow(listOf("ौ","ै","ा","ी","ू","भ","ग","द","ह","ज"), 0f)
@@ -64,7 +64,7 @@ class GlassInputMethodService : InputMethodService() {
         bottom.addView(key("English", 3.1f) { currentInputConnection?.commitText(" ", 1) })
         bottom.addView(key(".", 0.55f) { currentInputConnection?.commitText(".", 1) })
         bottom.addView(key("↵", 0.85f) { currentInputConnection?.commitText("\n", 1) })
-        root.addView(bottom, rowParams(52))
+        root.addView(bottom, rowParams(48))
     }
 
     private fun addKeyRow(labels: List<String>, inset: Float) {
@@ -78,7 +78,7 @@ class GlassInputMethodService : InputMethodService() {
             row.addView(key(label, w) { press(label) })
         }
         if (inset > 0f) row.addView(View(this), LinearLayout.LayoutParams(0, 1, inset))
-        root.addView(row, rowParams(52))
+        root.addView(row, rowParams(44))
     }
 
     private fun press(value: String) {
@@ -94,16 +94,17 @@ class GlassInputMethodService : InputMethodService() {
         TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
-            textSize = if (label.length > 1) 13f else 20f
+            textSize = when { label.length > 3 -> 12f; label.length > 1 -> 14f; else -> 19f }
             setTextColor(if (label == "⇧" || label == "⌫") muted else fg)
             typeface = Typeface.DEFAULT
             background = glassDrawable()
+            elevation = dp(2).toFloat()
             setPadding(1, 1, 1, 1)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
             val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, width)
-            p.setMargins(dp(2), dp(3), dp(2), dp(3))
+            p.setMargins(dp(2), dp(2), dp(2), dp(2))
             layoutParams = p
         }
 
@@ -121,8 +122,8 @@ class GlassInputMethodService : InputMethodService() {
         GradientDrawable.Orientation.TOP_BOTTOM,
         intArrayOf(Color.argb(105, 183, 201, 231), Color.argb(58, 87, 108, 145))
     ).apply {
-        cornerRadius = dp(10).toFloat()
-        setStroke(dp(1), Color.argb(105, 225, 237, 255))
+        cornerRadius = dp(14).toFloat()
+        setStroke(dp(1), Color.argb(82, 225, 237, 255))
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
