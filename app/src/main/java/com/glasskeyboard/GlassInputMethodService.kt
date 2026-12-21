@@ -158,7 +158,7 @@ class GlassInputMethodService : InputMethodService() {
 
     private fun key(label: String, width: Float = 1f, click: () -> Unit): TextView =
         TextView(this).apply {
-            text = label
+            text = if (!hindi && label.length == 1 && label[0].isLetter()) label.uppercase() else label
             gravity = Gravity.CENTER
             textSize = when { label.length > 5 -> 12f; label.length > 1 -> 14f; else -> 19f }
             setTextColor(if (label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")) accent() else fg())
@@ -223,18 +223,18 @@ class GlassInputMethodService : InputMethodService() {
         val neutralTop = when (themeIndex) {
             1 -> Color.rgb(247, 250, 253)
             2 -> Color.rgb(66, 75, 86)
-            else -> Color.rgb(63, 78, 99)
+            else -> Color.rgb(61, 72, 88)
         }
         val neutralBottom = when (themeIndex) {
             1 -> Color.rgb(218, 227, 237)
             2 -> Color.rgb(43, 51, 61)
-            else -> Color.rgb(39, 53, 73)
+            else -> Color.rgb(42, 51, 66)
         }
-        val outline = if (themeIndex == 1) Color.rgb(185, 199, 214) else Color.rgb(91, 108, 128)
+        val outline = if (themeIndex == 1) Color.rgb(185, 199, 214) else Color.rgb(103, 117, 137)
         val normal = when {
             isAction -> matte(
-                if (themeIndex == 1) Color.rgb(39, 133, 211) else Color.rgb(27, 105, 177),
-                if (themeIndex == 1) Color.rgb(25, 103, 179) else Color.rgb(17, 75, 133),
+                if (themeIndex == 1) Color.rgb(39, 133, 211) else Color.rgb(30, 105, 180),
+                if (themeIndex == 1) Color.rgb(25, 103, 179) else Color.rgb(22, 78, 132),
                 if (themeIndex == 1) Color.rgb(89, 177, 242) else Color.rgb(52, 150, 225)
             )
             special -> matte(
@@ -258,12 +258,12 @@ class GlassInputMethodService : InputMethodService() {
     private fun panelTop() = when (themeIndex) {
         1 -> Color.argb(245, 224, 239, 252)
         2 -> Color.argb(250, 12, 14, 20)
-        else -> Color.argb(250, 10, 20, 39)
+        else -> Color.argb(250, 12, 19, 34)
     }
     private fun panelBottom() = when (themeIndex) {
         1 -> Color.argb(250, 198, 220, 241)
         2 -> Color.argb(253, 3, 5, 9)
-        else -> Color.argb(253, 38, 19, 59)
+        else -> Color.argb(253, 27, 19, 48)
     }
     private fun keyTop() = if (themeIndex == 1) Color.argb(220, 255, 255, 255) else if (themeIndex == 2) Color.argb(145, 255, 255, 255) else Color.argb(150, 194, 218, 250)
     private fun keyBottom() = if (themeIndex == 1) Color.argb(125, 220, 237, 252) else if (themeIndex == 2) Color.argb(55, 255, 255, 255) else Color.argb(78, 76, 103, 151)
