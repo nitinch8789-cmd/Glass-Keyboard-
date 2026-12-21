@@ -4,6 +4,7 @@ import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
@@ -211,19 +212,34 @@ class GlassInputMethodService : InputMethodService() {
         }
 
     private fun glassDrawable(label: String): StateListDrawable {
-        fun surface(top: Int, bottom: Int, stroke: Int) = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
-        ).apply {
-            cornerRadius = dp(if (label == "English" || label == "हिंदी") 18 else 15).toFloat()
-            setStroke(dp(1), stroke)
+        fun glassSurface(top: Int, bottom: Int, stroke: Int): LayerDrawable {
+            val radius = dp(if (label == "English" || label == "हिंदी") 18 else 15).toFloat()
+            val base = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
+            ).apply {
+                cornerRadius = radius
+                setStroke(dp(1), stroke)
+            }
+            val shine = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(82, 255, 255, 255), Color.argb(8, 255, 255, 255))
+            ).apply { cornerRadius = radius }
+            val lowerEdge = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(42, 255, 255, 255))
+            ).apply { cornerRadius = radius }
+            return LayerDrawable(arrayOf(base, shine, lowerEdge)).apply {
+                setLayerInset(1, dp(3), dp(2), dp(3), dp(25))
+                setLayerInset(2, dp(3), dp(25), dp(3), dp(2))
+            }
         }
         val special = label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")
         val normal = if (special) {
-            surface(withAlpha(205, accent()), withAlpha(145, panelBottom()), withAlpha(190, accent()))
+            glassSurface(withAlpha(175, accent()), withAlpha(95, panelBottom()), withAlpha(205, accent()))
         } else {
-            surface(keyTop(), keyBottom(), withAlpha(135, accent()))
+            glassSurface(withAlpha(205, keyTop()), withAlpha(155, keyBottom()), withAlpha(165, accent()))
         }
-        val pressed = surface(withAlpha(230, accent()), withAlpha(175, panelBottom()), withAlpha(235, fg()))
+        val pressed = glassSurface(withAlpha(235, accent()), withAlpha(185, panelBottom()), withAlpha(245, fg()))
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
