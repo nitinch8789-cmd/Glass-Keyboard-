@@ -16,16 +16,20 @@ class GlassInputMethodService : InputMethodService() {
     private var shifted = false
     private lateinit var root: LinearLayout
     private val fg = Color.rgb(245, 248, 255)
-    private val muted = Color.rgb(185, 201, 225)
+    private val muted = Color.rgb(198, 214, 239)
+    private val accent = Color.rgb(139, 190, 255)
 
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(5), dp(6), dp(5), dp(8))
+            setPadding(dp(7), dp(7), dp(7), dp(9))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(242, 13, 19, 32), Color.argb(250, 18, 26, 43))
-            ).apply { cornerRadius = dp(20).toFloat() }
+                intArrayOf(Color.argb(248, 11, 17, 30), Color.argb(252, 22, 32, 53))
+            ).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(65, 190, 218, 255))
+            }
         }
         render()
         return root
@@ -44,6 +48,15 @@ class GlassInputMethodService : InputMethodService() {
         }, weight(3f))
         toolbar.addView(tool("⚙", "Keyboard settings (coming soon)") {}, weight())
         root.addView(toolbar, rowParams(38))
+        val accentLine = View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, Color.argb(150, 105, 170, 255), Color.TRANSPARENT)
+            )
+        }
+        root.addView(accentLine, LinearLayout.LayoutParams(-1, dp(1)).apply {
+            setMargins(dp(18), dp(1), dp(18), dp(3))
+        })
 
         if (hindi) {
             addKeyRow(listOf("ौ","ै","ा","ी","ू","भ","ग","द","ह","ज"), 0f)
@@ -95,13 +108,14 @@ class GlassInputMethodService : InputMethodService() {
         TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
-            textSize = when { label.length > 5 -> 11f; label.length > 1 -> 14f; else -> 20f }
-            setTextColor(if (label == "⇧" || label == "⌫") muted else fg)
+            textSize = when { label.length > 5 -> 12f; label.length > 1 -> 15f; else -> 20f }
+            setTextColor(if (label == "⇧" || label == "⌫") accent else fg)
             typeface = Typeface.DEFAULT
             background = glassDrawable(label)
-            elevation = dp(2).toFloat()
+            elevation = dp(3).toFloat()
             includeFontPadding = false
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            letterSpacing = if (label.length == 1) 0.015f else 0f
             setPadding(1, 1, 1, 1)
             isClickable = true
             isFocusable = true
@@ -118,11 +132,13 @@ class GlassInputMethodService : InputMethodService() {
             gravity = Gravity.CENTER
             textSize = 17f
             setTextColor(fg)
-            setPadding(dp(8), dp(5), dp(8), dp(5))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(16).toFloat()
-                setColor(Color.argb(32, 210, 226, 255))
-                setStroke(dp(1), Color.argb(45, 220, 235, 255))
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(62, 184, 213, 255), Color.argb(24, 116, 155, 218))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.argb(72, 220, 235, 255))
             }
             setOnClickListener { click() }
         }
@@ -131,12 +147,12 @@ class GlassInputMethodService : InputMethodService() {
         fun surface(top: Int, bottom: Int, stroke: Int) = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
         ).apply {
-            cornerRadius = dp(if (label == "English" || label == "हिंदी") 18 else 12).toFloat()
+            cornerRadius = dp(if (label == "English" || label == "हिंदी") 18 else 14).toFloat()
             setStroke(dp(1), stroke)
         }
         val special = label in listOf("⇧", "⌫", "?123", "↵", "🌐")
         val normal = if (special) {
-            surface(Color.argb(170, 112, 145, 196), Color.argb(112, 38, 55, 88), Color.argb(150, 210, 228, 255))
+            surface(Color.argb(188, 119, 157, 214), Color.argb(126, 35, 52, 87), Color.argb(170, 211, 230, 255))
         } else {
             surface(Color.argb(132, 188, 211, 246), Color.argb(72, 76, 99, 141), Color.argb(118, 232, 242, 255))
         }
