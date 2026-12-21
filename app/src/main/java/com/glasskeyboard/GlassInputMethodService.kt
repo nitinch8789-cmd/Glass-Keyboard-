@@ -15,6 +15,7 @@ import android.widget.TextView
 class GlassInputMethodService : InputMethodService() {
     private var hindi = false
     private var shifted = false
+    private var capsLocked = false
     private var symbols = false
     private lateinit var root: LinearLayout
     private val fg = Color.rgb(246, 249, 255)
@@ -38,7 +39,7 @@ class GlassInputMethodService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        shifted = info?.let { it.inputType and android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0 } ?: false
+        shifted = capsLocked || (info?.let { it.inputType and android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0 } ?: false)
         if (::root.isInitialized) render()
     }
 
@@ -134,10 +135,10 @@ class GlassInputMethodService : InputMethodService() {
                 val selected = ic.getSelectedText(0)
                 if (!selected.isNullOrEmpty()) ic.commitText("", 1) else ic.deleteSurroundingText(1, 0)
             }
-            "⇧" -> { shifted = !shifted; render() }
+            "⇧" -> { shifted = if (capsLocked) false else !shifted; render() }
             else -> {
                 ic.commitText(value, 1)
-                if (shifted && !hindi) { shifted = false; render() }
+                if (shifted && !capsLocked && !hindi) { shifted = false; render() }
             }
         }
     }
@@ -162,7 +163,8 @@ class GlassInputMethodService : InputMethodService() {
                 "🌐" -> "Switch language"
                 else -> label
             }
-            setOnClickListener { click() }
+            setOnClickListener { performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP); click() }
+            if (label == "⇧") setOnLongClickListener { capsLocked = !capsLocked; shifted = capsLocked; render(); true }
             if (label == "⌫") {
                 setOnLongClickListener {
                     val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
