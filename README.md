@@ -45,3 +45,5 @@ The repository workflow builds a debug APK on each push to `main`. Open the Acti
 
 
 Latest UI refresh: translucent dark glass keys, three-row QWERTY layout, Hindi toggle, shift, backspace, globe and space row. The updated APK is produced by the Android APK workflow.
+
+Keyboard layout sizing now uses density-independent dp units to prevent the compressed keyboard shown in the Pixel screenshot.
