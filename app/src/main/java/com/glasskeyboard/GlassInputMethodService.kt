@@ -99,8 +99,9 @@ class GlassInputMethodService : InputMethodService() {
             setTextColor(if (label == "⇧" || label == "⌫") muted else fg)
             typeface = Typeface.DEFAULT
             background = glassDrawable(label)
-            elevation = dp(3).toFloat()
             elevation = dp(2).toFloat()
+            includeFontPadding = false
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setPadding(1, 1, 1, 1)
             isClickable = true
             isFocusable = true
@@ -117,6 +118,12 @@ class GlassInputMethodService : InputMethodService() {
             gravity = Gravity.CENTER
             textSize = 17f
             setTextColor(fg)
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(Color.argb(32, 210, 226, 255))
+                setStroke(dp(1), Color.argb(45, 220, 235, 255))
+            }
             setOnClickListener { click() }
         }
 
@@ -124,14 +131,14 @@ class GlassInputMethodService : InputMethodService() {
         fun surface(top: Int, bottom: Int, stroke: Int) = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
         ).apply {
-            cornerRadius = dp(if (label == "English" || label == "हिंदी") 15 else 13).toFloat()
+            cornerRadius = dp(if (label == "English" || label == "हिंदी") 18 else 12).toFloat()
             setStroke(dp(1), stroke)
         }
         val special = label in listOf("⇧", "⌫", "?123", "↵", "🌐")
         val normal = if (special) {
-            surface(Color.argb(145, 105, 133, 178), Color.argb(105, 48, 65, 96), Color.argb(120, 207, 224, 255))
+            surface(Color.argb(170, 112, 145, 196), Color.argb(112, 38, 55, 88), Color.argb(150, 210, 228, 255))
         } else {
-            surface(Color.argb(116, 198, 216, 246), Color.argb(70, 91, 117, 160), Color.argb(105, 232, 242, 255))
+            surface(Color.argb(132, 188, 211, 246), Color.argb(72, 76, 99, 141), Color.argb(118, 232, 242, 255))
         }
         val pressed = surface(Color.argb(210, 120, 174, 255), Color.argb(150, 65, 112, 190), Color.argb(220, 235, 246, 255))
         return StateListDrawable().apply {
