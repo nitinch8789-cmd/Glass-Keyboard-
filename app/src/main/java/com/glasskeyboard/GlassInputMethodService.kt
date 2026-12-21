@@ -17,6 +17,7 @@ class GlassInputMethodService : InputMethodService() {
     private var shifted = false
     private var capsLocked = false
     private var symbols = false
+    private var emojiPage = false
     private lateinit var root: LinearLayout
     private val fg = Color.rgb(246, 249, 255)
     private val accent = Color.rgb(158, 202, 255)
@@ -49,7 +50,7 @@ class GlassInputMethodService : InputMethodService() {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
         }
-        toolbar.addView(tool("⌘", "Glass Keyboard") {}, weight(1f))
+        toolbar.addView(tool(if (emojiPage) "ABC" else "☺", "Emoji panel") { emojiPage = !emojiPage; symbols = false; render() }, weight(1f))
         toolbar.addView(tool(if (hindi) "हिंदी" else "ENGLISH", "Switch language") {
             hindi = !hindi
             symbols = false
@@ -67,7 +68,11 @@ class GlassInputMethodService : InputMethodService() {
             setMargins(dp(22), dp(3), dp(22), dp(5))
         })
 
-        if (symbols) {
+        if (emojiPage) {
+            addKeyRow(listOf("😀","😂","🥰","😍","😎","😭","😊","😉"), 0f)
+            addKeyRow(listOf("👍","🙏","👏","🔥","❤️","🎉","💯","✨"), 0f)
+            addKeyRow(listOf("😢","😡","🤔","🤗","😘","🙌","💖","⌫"), 0f)
+        } else if (symbols) {
             addKeyRow(listOf("1","2","3","4","5","6","7","8","9","0"), 0f)
             addKeyRow(listOf("@","#","$","%","&","-","+","(",")","/"), 0f)
             addKeyRow(listOf("=","_","\\\\",":",";","!","?","⌫"), 0f)
@@ -86,8 +91,8 @@ class GlassInputMethodService : InputMethodService() {
         }
 
         val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        bottom.addView(key(if (symbols) "ABC" else "?123", 0.95f) {
-            symbols = !symbols
+        bottom.addView(key(if (emojiPage || symbols) "ABC" else "?123", 0.95f) {
+            if (emojiPage) emojiPage = false else symbols = !symbols
             render()
         })
         bottom.addView(key(",", 0.55f) { currentInputConnection?.commitText(",", 1) })
@@ -138,6 +143,7 @@ class GlassInputMethodService : InputMethodService() {
             "⇧" -> { shifted = if (capsLocked) false else !shifted; render() }
             else -> {
                 ic.commitText(value, 1)
+                if (emojiPage) { emojiPage = false; render() }
                 if (shifted && !capsLocked && !hindi) { shifted = false; render() }
             }
         }
