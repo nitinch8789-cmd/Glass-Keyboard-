@@ -49,3 +49,5 @@ Latest UI refresh: translucent dark glass keys, three-row QWERTY layout, Hindi t
 Keyboard layout sizing now uses density-independent dp units to prevent the compressed keyboard shown in the Pixel screenshot.
 
 UI refinement: compact 44dp key rows, 48dp bottom row, 34dp toolbar, softer dark glass gradients, rounded 14dp keys and reduced spacing.
+
+Visual polish: frosted translucent keys, brighter pressed-state feedback, special-key contrast and refined toolbar chips.
