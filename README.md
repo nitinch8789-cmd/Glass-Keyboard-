@@ -55,3 +55,5 @@ Visual polish: frosted translucent keys, brighter pressed-state feedback, specia
 Latest visual pass: premium key typography, more defined frosted glass gradients, rounded toolbar chips and improved key corner radii.
 
 Premium visual pass: refined midnight glass palette, subtle blue accent divider, clearer special-key tint, rounded surfaces and improved typography.
+
+New feature: dedicated numeric and symbols page toggled from ?123 / ABC.
