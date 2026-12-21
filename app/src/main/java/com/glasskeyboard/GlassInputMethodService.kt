@@ -4,6 +4,7 @@ import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -36,13 +37,13 @@ class GlassInputMethodService : InputMethodService() {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
         }
-        toolbar.addView(tool("☻", "Emoji") {}, weight())
+        toolbar.addView(tool("☺", "Emoji panel (coming soon)") {}, weight())
         toolbar.addView(tool(if (hindi) "हिंदी" else "EN", "Switch language") {
             hindi = !hindi
             render()
         }, weight(3f))
-        toolbar.addView(tool("⚙", "Keyboard settings") {}, weight())
-        root.addView(toolbar, rowParams(34))
+        toolbar.addView(tool("⚙", "Keyboard settings (coming soon)") {}, weight())
+        root.addView(toolbar, rowParams(38))
 
         if (hindi) {
             addKeyRow(listOf("ौ","ै","ा","ी","ू","भ","ग","द","ह","ज"), 0f)
@@ -61,7 +62,7 @@ class GlassInputMethodService : InputMethodService() {
         bottom.addView(key("?123", 0.95f) { currentInputConnection?.commitText("123", 1) })
         bottom.addView(key(",", 0.55f) { currentInputConnection?.commitText(",", 1) })
         bottom.addView(key("🌐", 0.72f) { hindi = !hindi; render() })
-        bottom.addView(key("English", 3.1f) { currentInputConnection?.commitText(" ", 1) })
+        bottom.addView(key(if (hindi) "हिंदी" else "English", 3.1f) { currentInputConnection?.commitText(" ", 1) })
         bottom.addView(key(".", 0.55f) { currentInputConnection?.commitText(".", 1) })
         bottom.addView(key("↵", 0.85f) { currentInputConnection?.commitText("\n", 1) })
         root.addView(bottom, rowParams(48))
@@ -94,7 +95,7 @@ class GlassInputMethodService : InputMethodService() {
         TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
-            textSize = when { label.length > 3 -> 12f; label.length > 1 -> 14f; else -> 19f }
+            textSize = when { label.length > 5 -> 11f; label.length > 1 -> 14f; else -> 20f }
             setTextColor(if (label == "⇧" || label == "⌫") muted else fg)
             typeface = Typeface.DEFAULT
             background = glassDrawable()
