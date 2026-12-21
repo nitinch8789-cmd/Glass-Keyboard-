@@ -98,7 +98,8 @@ class GlassInputMethodService : InputMethodService() {
             textSize = when { label.length > 5 -> 11f; label.length > 1 -> 14f; else -> 20f }
             setTextColor(if (label == "⇧" || label == "⌫") muted else fg)
             typeface = Typeface.DEFAULT
-            background = glassDrawable()
+            background = glassDrawable(label)
+            elevation = dp(3).toFloat()
             elevation = dp(2).toFloat()
             setPadding(1, 1, 1, 1)
             isClickable = true
@@ -119,12 +120,24 @@ class GlassInputMethodService : InputMethodService() {
             setOnClickListener { click() }
         }
 
-    private fun glassDrawable() = GradientDrawable(
-        GradientDrawable.Orientation.TOP_BOTTOM,
-        intArrayOf(Color.argb(105, 183, 201, 231), Color.argb(58, 87, 108, 145))
-    ).apply {
-        cornerRadius = dp(14).toFloat()
-        setStroke(dp(1), Color.argb(82, 225, 237, 255))
+    private fun glassDrawable(label: String): StateListDrawable {
+        fun surface(top: Int, bottom: Int, stroke: Int) = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
+        ).apply {
+            cornerRadius = dp(if (label == "English" || label == "हिंदी") 15 else 13).toFloat()
+            setStroke(dp(1), stroke)
+        }
+        val special = label in listOf("⇧", "⌫", "?123", "↵", "🌐")
+        val normal = if (special) {
+            surface(Color.argb(145, 105, 133, 178), Color.argb(105, 48, 65, 96), Color.argb(120, 207, 224, 255))
+        } else {
+            surface(Color.argb(116, 198, 216, 246), Color.argb(70, 91, 117, 160), Color.argb(105, 232, 242, 255))
+        }
+        val pressed = surface(Color.argb(210, 120, 174, 255), Color.argb(150, 65, 112, 190), Color.argb(220, 235, 246, 255))
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pressed)
+            addState(intArrayOf(), normal)
+        }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
