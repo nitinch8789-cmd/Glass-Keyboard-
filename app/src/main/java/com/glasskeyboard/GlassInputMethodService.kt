@@ -75,6 +75,7 @@ class GlassInputMethodService : InputMethodService() {
             addKeyRow(listOf("ो","े","्","ि","ु","प","य","र","त"), 0.35f)
             addKeyRow(listOf("⇧","ं","म","न","व","ल","स","⌫"), 0f)
         } else {
+            addKeyRow(listOf("1","2","3","4","5","6","7","8","9","0"), 0f, 38)
             addKeyRow("qwertyuiop".map { if (shifted) it.uppercase() else it.toString() }, 0f)
             addKeyRow("asdfghjkl".map { if (shifted) it.uppercase() else it.toString() }, 0.35f)
             val third = mutableListOf("⇧")
@@ -115,7 +116,7 @@ class GlassInputMethodService : InputMethodService() {
         }
     }
 
-    private fun addKeyRow(labels: List<String>, inset: Float) {
+    private fun addKeyRow(labels: List<String>, inset: Float, height: Int = 45) {
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
         if (inset > 0f) row.addView(View(this), LinearLayout.LayoutParams(0, 1, inset))
         labels.forEach { label ->
@@ -123,7 +124,7 @@ class GlassInputMethodService : InputMethodService() {
             row.addView(key(label, w) { press(label) })
         }
         if (inset > 0f) row.addView(View(this), LinearLayout.LayoutParams(0, 1, inset))
-        root.addView(row, rowParams(45))
+        root.addView(row, rowParams(height))
     }
 
     private fun press(value: String) {
@@ -162,6 +163,15 @@ class GlassInputMethodService : InputMethodService() {
                 else -> label
             }
             setOnClickListener { click() }
+            if (label == "⌫") {
+                setOnLongClickListener {
+                    val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
+                    val count = before.takeLastWhile { !it.isWhitespace() }.length
+                    if (count > 0) currentInputConnection?.deleteSurroundingText(count, 0)
+                    else currentInputConnection?.deleteSurroundingText(1, 0)
+                    true
+                }
+            }
             val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, width)
             p.setMargins(dp(2), dp(3), dp(2), dp(3))
             layoutParams = p
