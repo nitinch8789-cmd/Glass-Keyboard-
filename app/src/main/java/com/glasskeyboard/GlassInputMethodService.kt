@@ -125,6 +125,7 @@ class GlassInputMethodService : InputMethodService() {
         setStroke(dp(1), Color.argb(105, 225, 237, 255))
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
     private fun weight(w: Float = 1f) = LinearLayout.LayoutParams(0, -1, w)
-    private fun rowParams(h: Int) = LinearLayout.LayoutParams(-1, h)
+    private fun rowParams(h: Int) = LinearLayout.LayoutParams(-1, dp(h))
 }
