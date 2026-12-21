@@ -38,3 +38,7 @@ The app manifest does not request the INTERNET permission. This prototype contai
 
 ## License
 Apache License 2.0. If code or language assets from another keyboard project are integrated later, preserve that project's license and notices.
+
+
+## Build status
+The repository workflow builds a debug APK on each push to `main`. Open the Actions tab to inspect the latest run and download the artifact after it succeeds.
