@@ -8,31 +8,38 @@ import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.TextView
 
 class GlassInputMethodService : InputMethodService() {
     private var hindi = false
     private var shifted = false
+    private var symbols = false
     private lateinit var root: LinearLayout
-    private val fg = Color.rgb(245, 248, 255)
-    private val muted = Color.rgb(198, 214, 239)
-    private val accent = Color.rgb(139, 190, 255)
+    private val fg = Color.rgb(246, 249, 255)
+    private val accent = Color.rgb(158, 202, 255)
 
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(7), dp(7), dp(7), dp(9))
+            setPadding(dp(8), dp(8), dp(8), dp(10))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(248, 11, 17, 30), Color.argb(252, 22, 32, 53))
+                intArrayOf(Color.argb(250, 9, 15, 28), Color.argb(253, 25, 38, 63))
             ).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(65, 190, 218, 255))
+                cornerRadius = dp(25).toFloat()
+                setStroke(dp(1), Color.argb(100, 174, 210, 255))
             }
         }
         render()
         return root
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        shifted = info?.let { it.inputType and android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0 } ?: false
+        if (::root.isInitialized) render()
     }
 
     private fun render() {
@@ -41,24 +48,29 @@ class GlassInputMethodService : InputMethodService() {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
         }
-        toolbar.addView(tool("☺", "Emoji panel (coming soon)") {}, weight())
-        toolbar.addView(tool(if (hindi) "हिंदी" else "EN", "Switch language") {
+        toolbar.addView(tool("⌘", "Glass Keyboard") {}, weight(1f))
+        toolbar.addView(tool(if (hindi) "हिंदी" else "ENGLISH", "Switch language") {
             hindi = !hindi
+            symbols = false
             render()
-        }, weight(3f))
-        toolbar.addView(tool("⚙", "Keyboard settings (coming soon)") {}, weight())
-        root.addView(toolbar, rowParams(38))
-        val accentLine = View(this).apply {
+        }, weight(2.5f))
+        toolbar.addView(tool("⋯", "More options") { symbols = !symbols; render() }, weight(1f))
+        root.addView(toolbar, rowParams(40))
+        val glow = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.TRANSPARENT, Color.argb(150, 105, 170, 255), Color.TRANSPARENT)
+                intArrayOf(Color.TRANSPARENT, Color.argb(185, 120, 184, 255), Color.TRANSPARENT)
             )
         }
-        root.addView(accentLine, LinearLayout.LayoutParams(-1, dp(1)).apply {
-            setMargins(dp(18), dp(1), dp(18), dp(3))
+        root.addView(glow, LinearLayout.LayoutParams(-1, dp(1)).apply {
+            setMargins(dp(22), dp(3), dp(22), dp(5))
         })
 
-        if (hindi) {
+        if (symbols) {
+            addKeyRow(listOf("1","2","3","4","5","6","7","8","9","0"), 0f)
+            addKeyRow(listOf("@","#","$","%","&","-","+","(",")","/"), 0f)
+            addKeyRow(listOf("=","_","\\\\",":",";","!","?","⌫"), 0f)
+        } else if (hindi) {
             addKeyRow(listOf("ौ","ै","ा","ी","ू","भ","ग","द","ह","ज"), 0f)
             addKeyRow(listOf("ो","े","्","ि","ु","प","य","र","त"), 0.35f)
             addKeyRow(listOf("⇧","ं","म","न","व","ल","स","⌫"), 0f)
@@ -72,35 +84,60 @@ class GlassInputMethodService : InputMethodService() {
         }
 
         val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        bottom.addView(key("?123", 0.95f) { currentInputConnection?.commitText("123", 1) })
+        bottom.addView(key(if (symbols) "ABC" else "?123", 0.95f) {
+            symbols = !symbols
+            render()
+        })
         bottom.addView(key(",", 0.55f) { currentInputConnection?.commitText(",", 1) })
-        bottom.addView(key("🌐", 0.72f) { hindi = !hindi; render() })
-        bottom.addView(key(if (hindi) "हिंदी" else "English", 3.1f) { currentInputConnection?.commitText(" ", 1) })
+        bottom.addView(key("🌐", 0.72f) { hindi = !hindi; symbols = false; render() })
+        bottom.addView(key(if (hindi) "हिंदी" else "English", 3.1f) { currentInputConnection?.commitText(" ", 1); shifted = false })
         bottom.addView(key(".", 0.55f) { currentInputConnection?.commitText(".", 1) })
-        bottom.addView(key("↵", 0.85f) { currentInputConnection?.commitText("\n", 1) })
-        root.addView(bottom, rowParams(48))
+        bottom.addView(key(actionLabel(), 0.85f) { performEditorAction() })
+        root.addView(bottom, rowParams(49))
+    }
+
+    private fun actionLabel(): String = when (currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)) {
+        EditorInfo.IME_ACTION_GO -> "Go"
+        EditorInfo.IME_ACTION_SEARCH -> "⌕"
+        EditorInfo.IME_ACTION_SEND -> "➤"
+        EditorInfo.IME_ACTION_NEXT -> "→"
+        EditorInfo.IME_ACTION_DONE -> "✓"
+        else -> "↵"
+    }
+
+    private fun performEditorAction() {
+        val info = currentInputEditorInfo
+        val action = info?.imeOptions?.and(EditorInfo.IME_MASK_ACTION) ?: EditorInfo.IME_ACTION_NONE
+        if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            currentInputConnection?.performEditorAction(action)
+        } else {
+            currentInputConnection?.commitText("\\n", 1)
+        }
     }
 
     private fun addKeyRow(labels: List<String>, inset: Float) {
-        val row = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            orientation = LinearLayout.HORIZONTAL
-        }
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
         if (inset > 0f) row.addView(View(this), LinearLayout.LayoutParams(0, 1, inset))
         labels.forEach { label ->
             val w = if (label == "⇧" || label == "⌫") 1.35f else 1f
             row.addView(key(label, w) { press(label) })
         }
         if (inset > 0f) row.addView(View(this), LinearLayout.LayoutParams(0, 1, inset))
-        root.addView(row, rowParams(44))
+        root.addView(row, rowParams(45))
     }
 
     private fun press(value: String) {
         val ic = currentInputConnection ?: return
         when (value) {
-            "⌫" -> ic.deleteSurroundingText(1, 0)
+            "⌫" -> {
+                val selected = ic.getSelectedText(0)
+                if (!selected.isNullOrEmpty()) ic.commitText("", 1) else ic.deleteSurroundingText(1, 0)
+            }
             "⇧" -> { shifted = !shifted; render() }
-            else -> ic.commitText(value, 1)
+            else -> {
+                ic.commitText(value, 1)
+                if (shifted && !hindi) { shifted = false; render() }
+            }
         }
     }
 
@@ -108,20 +145,25 @@ class GlassInputMethodService : InputMethodService() {
         TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
-            textSize = when { label.length > 5 -> 12f; label.length > 1 -> 15f; else -> 20f }
-            setTextColor(if (label == "⇧" || label == "⌫") accent else fg)
-            typeface = Typeface.DEFAULT
+            textSize = when { label.length > 5 -> 12f; label.length > 1 -> 14f; else -> 19f }
+            setTextColor(if (label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")) accent else fg)
             background = glassDrawable(label)
-            elevation = dp(3).toFloat()
+            elevation = dp(4).toFloat()
             includeFontPadding = false
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            letterSpacing = if (label.length == 1) 0.015f else 0f
+            letterSpacing = if (label.length == 1) 0.02f else 0f
             setPadding(1, 1, 1, 1)
             isClickable = true
             isFocusable = true
+            contentDescription = when (label) {
+                "⌫" -> "Backspace"
+                "⇧" -> "Shift"
+                "🌐" -> "Switch language"
+                else -> label
+            }
             setOnClickListener { click() }
             val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, width)
-            p.setMargins(dp(2), dp(2), dp(2), dp(2))
+            p.setMargins(dp(2), dp(3), dp(2), dp(3))
             layoutParams = p
         }
 
@@ -130,15 +172,15 @@ class GlassInputMethodService : InputMethodService() {
             text = label
             contentDescription = description
             gravity = Gravity.CENTER
-            textSize = 17f
+            textSize = 15f
             setTextColor(fg)
-            setPadding(dp(9), dp(6), dp(9), dp(6))
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.argb(62, 184, 213, 255), Color.argb(24, 116, 155, 218))
+                intArrayOf(Color.argb(85, 190, 220, 255), Color.argb(28, 100, 143, 215))
             ).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), Color.argb(72, 220, 235, 255))
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), Color.argb(90, 220, 236, 255))
             }
             setOnClickListener { click() }
         }
@@ -147,16 +189,16 @@ class GlassInputMethodService : InputMethodService() {
         fun surface(top: Int, bottom: Int, stroke: Int) = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)
         ).apply {
-            cornerRadius = dp(if (label == "English" || label == "हिंदी") 18 else 14).toFloat()
+            cornerRadius = dp(if (label == "English" || label == "हिंदी") 18 else 15).toFloat()
             setStroke(dp(1), stroke)
         }
-        val special = label in listOf("⇧", "⌫", "?123", "↵", "🌐")
+        val special = label in listOf("⇧", "⌫", "?123", "ABC", "↵", "✓", "➤", "⌕", "Go", "→", "🌐")
         val normal = if (special) {
-            surface(Color.argb(188, 119, 157, 214), Color.argb(126, 35, 52, 87), Color.argb(170, 211, 230, 255))
+            surface(Color.argb(205, 112, 157, 225), Color.argb(145, 35, 56, 99), Color.argb(190, 211, 231, 255))
         } else {
-            surface(Color.argb(132, 188, 211, 246), Color.argb(72, 76, 99, 141), Color.argb(118, 232, 242, 255))
+            surface(Color.argb(150, 194, 218, 250), Color.argb(78, 76, 103, 151), Color.argb(135, 235, 245, 255))
         }
-        val pressed = surface(Color.argb(210, 120, 174, 255), Color.argb(150, 65, 112, 190), Color.argb(220, 235, 246, 255))
+        val pressed = surface(Color.argb(230, 132, 190, 255), Color.argb(175, 63, 117, 199), Color.argb(235, 242, 249, 255))
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
